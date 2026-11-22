@@ -201,10 +201,7 @@ table-mutation-tracker/
 
 ### n8n + Caddy
 
-| Variable       | Description         |
-|----------------|---------------------|
-| `N8N_USER`     | Basic auth username |
-| `N8N_PASSWORD` | Basic auth password |
+The compose file needs no variables. n8n authenticates with its own owner account, created in the browser on first launch; enable two-factor authentication on it. The n8n image version is pinned in `docker-compose.yml`, so upgrades are a deliberate change to that tag.
 
 All remaining credentials (GitHub PAT, webhook secret, SIS credentials for passthrough) are stored in n8n's encrypted credential store.
 
@@ -231,9 +228,8 @@ docker push <your-registry>/table-scraper:latest
 ### n8n + Caddy Deployment
 
 ```bash
-cp .env.example .env
-# Fill in N8N_USER, N8N_PASSWORD
 docker compose up -d
+# Then open https://<your-n8n-host> and create the owner account
 ```
 
 ### Tests

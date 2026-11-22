@@ -11,12 +11,10 @@ services:
       - caddy_config:/config
 
   n8n:
-    image: n8nio/n8n:latest
+    # Pinned: a pull never changes the version. Upgrade by editing this tag (n8n 3.x has breaking changes).
+    image: n8nio/n8n:2.48.7
     restart: unless-stopped
     environment:
-      - N8N_BASIC_AUTH_ACTIVE=true
-      - N8N_BASIC_AUTH_USER=${N8N_USER:-admin}
-      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:?Set N8N_PASSWORD in .env}
       - GENERIC_TIMEZONE=${TIMEZONE:-America/Los_Angeles}
       - N8N_HOST=n8n.davebrot.com
       - N8N_PROTOCOL=https

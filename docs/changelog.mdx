@@ -4,6 +4,10 @@ description: "Notable changes to the tracker, newest first."
 icon: "clock-rotate-left"
 ---
 
+<Update label="2026-11-21" description="n8n image pinned" tags={["Pipeline"]}>
+  The Docker Compose file pins n8n to `n8nio/n8n:2.48.7`, so `docker compose pull` no longer upgrades it. To upgrade, edit the image tag deliberately. `N8N_USER` and `N8N_PASSWORD` are gone because n8n has ignored basic auth since 1.0, so the n8n owner account is your login; enable two-factor authentication on it.
+</Update>
+
 <Update label="2026-11-15" description="Frontend requires basic auth and surfaces read failures" tags={["Frontend"]}>
   ## Basic auth is required
 

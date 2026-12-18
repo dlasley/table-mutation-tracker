@@ -23,7 +23,7 @@ The system is decomposed into four isolated runtime boundaries deployed across n
                     └──┬──────────────┬───────────────────┬────────┘
                        │              │                   │
          POST /scrape  │  GitHub API  │           Email,  │
-                 HMAC  │    (commit)  │      Slack, etc.  │
+               secret  │    (commit)  │      Slack, etc.  │
                        ▼              ▼                   ▼
 ┌────────────────────────┐ ┌────────────────────────┐ ┌────────────────────┐
 │   COLLECTION + INDEX   │ │     STORAGE            │ │     MESSAGING      │
@@ -81,7 +81,7 @@ This is a deliberate separation. The scraper's job is to collect. n8n's job is t
 
 ### Collection + Index: Containerized Scraper
 
-A Python + Playwright service behind FastAPI with two endpoints:
+A Python + Playwright service behind FastAPI. Its endpoints:
 
 - **POST /scrape**: Stateless scraper. Logs into the SIS portal, extracts assignment tables, returns normalized JSON. Knows nothing about storage or delivery.
 - **POST /append-index**: Diffs one new snapshot against the last entry in the rolling index and appends the result. Called by n8n after each scrape. Re-appending the same snapshot replaces its entry rather than duplicating it. If the snapshot is older than the newest index entry, it returns HTTP 409 so n8n can fall back to a full rebuild.
@@ -97,7 +97,7 @@ SISSource(TableSource)    <- current implementation
 FutureSource(TableSource) <- swap in without touching n8n
 ```
 
-Authentication is HMAC-based: n8n signs each request with a shared webhook secret, which the scraper verifies before processing.
+Authentication is a shared secret: n8n sends it in the `X-Webhook-Secret` header and the scraper compares it in constant time against `WEBHOOK_SECRET` before processing. Requests are not signed.
 
 ### Storage: Two-Repo Separation
 

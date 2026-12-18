@@ -1,23 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useMounted } from "@/hooks/useMounted";
 
 const STORAGE_KEY = "change-legend-dismissed";
 
 export default function ChangeLegend() {
-  const [visible, setVisible] = useState(false);
+  const mounted = useMounted();
+  const [dismissed, setDismissed] = useState(false);
 
-  useEffect(() => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
-      setVisible(true);
-    }
-  }, []);
-
-  if (!visible) return null;
+  if (!mounted || dismissed || localStorage.getItem(STORAGE_KEY)) return null;
 
   function dismiss() {
     localStorage.setItem(STORAGE_KEY, "1");
-    setVisible(false);
+    setDismissed(true);
   }
 
   return (

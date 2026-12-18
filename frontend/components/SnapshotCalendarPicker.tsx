@@ -31,24 +31,17 @@ export default function SnapshotCalendarPicker({
   const popoverRef = useRef<HTMLDivElement>(null);
   const { mounted, byDate, latestLocalDate } = useLocalSnapshots(snapshots);
 
-  // Determine which month to show
-  const latest = snapshots[snapshots.length - 1];
-  const [viewYear, setViewYear] = useState(() => {
-    if (!latest) return new Date().getFullYear();
-    return parseInt(latest.date.slice(0, 4));
-  });
-  const [viewMonth, setViewMonth] = useState(() => {
-    if (!latest) return new Date().getMonth();
-    return parseInt(latest.date.slice(5, 7)) - 1;
-  });
-
-  // Adjust view month to local date after mount
-  useEffect(() => {
-    if (latestLocalDate) {
-      setViewYear(parseInt(latestLocalDate.slice(0, 4)));
-      setViewMonth(parseInt(latestLocalDate.slice(5, 7)) - 1);
-    }
-  }, [latestLocalDate]);
+  // Until the user navigates, show the latest snapshot's month (local date after mount).
+  const [navigated, setNavigated] = useState<{ year: number; month: number } | null>(null);
+  const today = new Date();
+  const { year: viewYear, month: viewMonth } =
+    navigated ??
+    (latestLocalDate
+      ? {
+          year: parseInt(latestLocalDate.slice(0, 4)),
+          month: parseInt(latestLocalDate.slice(5, 7)) - 1,
+        }
+      : { year: today.getFullYear(), month: today.getMonth() });
 
   // Close on outside click
   useEffect(() => {
@@ -65,12 +58,14 @@ export default function SnapshotCalendarPicker({
   const [expandedDate, setExpandedDate] = useState<string | null>(null);
 
   const prevMonth = () => {
-    if (viewMonth === 0) { setViewYear(viewYear - 1); setViewMonth(11); }
-    else setViewMonth(viewMonth - 1);
+    setNavigated(
+      viewMonth === 0 ? { year: viewYear - 1, month: 11 } : { year: viewYear, month: viewMonth - 1 },
+    );
   };
   const nextMonth = () => {
-    if (viewMonth === 11) { setViewYear(viewYear + 1); setViewMonth(0); }
-    else setViewMonth(viewMonth + 1);
+    setNavigated(
+      viewMonth === 11 ? { year: viewYear + 1, month: 0 } : { year: viewYear, month: viewMonth + 1 },
+    );
   };
 
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();

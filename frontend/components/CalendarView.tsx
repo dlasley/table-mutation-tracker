@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { SnapshotEntry } from "@/lib/types";
 import { formatTime } from "@/lib/format";
@@ -24,28 +24,27 @@ export default function CalendarView({
   initialYear,
   initialMonth,
 }: CalendarViewProps) {
-  const [year, setYear] = useState(initialYear);
-  const [month, setMonth] = useState(initialMonth);
   const { latestByDate, latestLocalDate } = useLocalSnapshots(snapshots);
-  // Adjust view month to the latest snapshot's local date after mount
-  useEffect(() => {
-    if (latestLocalDate) {
-      setYear(parseInt(latestLocalDate.slice(0, 4)));
-      setMonth(parseInt(latestLocalDate.slice(5, 7)) - 1);
-    }
-  }, [latestLocalDate]);
+  // Until the user navigates, show the latest snapshot's month (local date after mount).
+  const [navigated, setNavigated] = useState<{ year: number; month: number } | null>(null);
+  const { year, month } =
+    navigated ??
+    (latestLocalDate
+      ? {
+          year: parseInt(latestLocalDate.slice(0, 4)),
+          month: parseInt(latestLocalDate.slice(5, 7)) - 1,
+        }
+      : { year: initialYear, month: initialMonth });
 
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const prevMonth = () => {
-    if (month === 0) { setYear(year - 1); setMonth(11); }
-    else setMonth(month - 1);
+    setNavigated(month === 0 ? { year: year - 1, month: 11 } : { year, month: month - 1 });
   };
 
   const nextMonth = () => {
-    if (month === 11) { setYear(year + 1); setMonth(0); }
-    else setMonth(month + 1);
+    setNavigated(month === 11 ? { year: year + 1, month: 0 } : { year, month: month + 1 });
   };
 
   const cells: (number | null)[] = [];

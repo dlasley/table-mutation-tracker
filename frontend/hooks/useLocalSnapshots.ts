@@ -1,14 +1,14 @@
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { SnapshotEntry } from "@/lib/types";
 import { toLocalDate } from "@/lib/format";
+import { useMounted } from "@/hooks/useMounted";
 
 /**
  * Groups snapshots by browser-local date, handling SSR hydration safely.
  * Before mount, falls back to UTC dates to match server render.
  */
 export function useLocalSnapshots(snapshots: SnapshotEntry[]) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   const byDate = useMemo(() => {
     const map = new Map<string, SnapshotEntry[]>();

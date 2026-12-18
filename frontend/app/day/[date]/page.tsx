@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loadRollingIndex } from "@/lib/snapshots";
 import { formatTime } from "@/lib/format";
@@ -21,7 +22,7 @@ export default async function DayPage({ params, searchParams }: PageProps) {
       <div className="text-center py-12 text-gray-500">
         No snapshots found for {date}.
         <br />
-        <a href="/" className="text-blue-500 hover:underline mt-2 inline-block">Back to calendar</a>
+        <Link href="/" className="text-blue-500 hover:underline mt-2 inline-block">Back to calendar</Link>
       </div>
     );
   }

@@ -201,7 +201,9 @@ table-mutation-tracker/
 
 ### n8n + Caddy
 
-The compose file needs no variables. n8n authenticates with its own owner account, created in the browser on first launch; enable two-factor authentication on it. The n8n image version is pinned in `docker-compose.yml`, so upgrades are a deliberate change to that tag.
+Copy `.env.example` to `.env` next to `docker-compose.yml` and set `N8N_HOST` (the public hostname Caddy serves and obtains a certificate for), plus `SCRAPER_BASE_URL`, `DATA_REPO` and `ALERT_EMAIL`. The exported workflow reads the last three through `$env`, and compose passes them to the n8n container along with `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`. Compose refuses to start if any of the four is unset.
+
+n8n authenticates with its own owner account, created in the browser on first launch; enable two-factor authentication on it. The n8n image version is pinned in `docker-compose.yml`, so upgrades are a deliberate change to that tag.
 
 All remaining credentials (GitHub PAT, webhook secret, SIS credentials for passthrough) are stored in n8n's encrypted credential store.
 

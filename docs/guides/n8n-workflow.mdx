@@ -94,7 +94,7 @@ DATA_REPO=<owner>/<data-repo>
 ALERT_EMAIL=alerts@example.com
 ```
 
-n8n must allow expressions to read environment variables. If `N8N_BLOCK_ENV_ACCESS_IN_NODE` is `true` on your instance, set it to `false`.
+n8n must allow expressions to read environment variables. If `N8N_BLOCK_ENV_ACCESS_IN_NODE` is `true` on your instance, set it to `false`. The repository's `docker-compose.yml` sets that flag and passes all three variables through from a `.env` file.
 
 Because these values stay on the n8n host, you can commit an export from the live instance as is. A repository test fails if a committed workflow export or docs page contains a deployment host, a personal email address, or the data repository path.
 

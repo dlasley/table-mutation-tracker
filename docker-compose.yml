@@ -5,6 +5,8 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      - N8N_HOST=${N8N_HOST:?set N8N_HOST in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -16,10 +18,15 @@ services:
     restart: unless-stopped
     environment:
       - GENERIC_TIMEZONE=${TIMEZONE:-America/Los_Angeles}
-      - N8N_HOST=n8n.davebrot.com
+      - N8N_HOST=${N8N_HOST:?set N8N_HOST in .env}
       - N8N_PROTOCOL=https
-      - WEBHOOK_URL=https://n8n.davebrot.com/
+      - WEBHOOK_URL=https://${N8N_HOST}/
       - N8N_SECURE_COOKIE=true
+      # Read by the workflow through $env; n8n blocks that by default.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - SCRAPER_BASE_URL=${SCRAPER_BASE_URL:?set SCRAPER_BASE_URL in .env}
+      - DATA_REPO=${DATA_REPO:?set DATA_REPO in .env}
+      - ALERT_EMAIL=${ALERT_EMAIL:?set ALERT_EMAIL in .env}
     volumes:
       - /home/n8n-data:/home/node/.n8n
     user: "1000:1000"
